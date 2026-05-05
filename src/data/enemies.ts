@@ -46,6 +46,11 @@ export const ENEMIES: EnemyDef[] = [
   }
 ];
 
+export const ENEMIES_BY_ID: Record<string, EnemyDef> = ENEMIES.reduce((acc, enemy) => {
+  acc[enemy.id] = enemy;
+  return acc;
+}, {} as Record<string, EnemyDef>);
+
 export function getRandomEnemy(floor: number): EnemyState {
     const list = ENEMIES;
     const def = list[Math.floor(Math.random() * list.length)];

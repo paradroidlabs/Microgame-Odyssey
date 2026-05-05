@@ -5,7 +5,7 @@ import { MinigameOverlay } from '../minigames/MinigameOverlay';
 import { Shield, Zap, Heart, Sword } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
-import { getRandomEnemy, ENEMIES } from '../../data/enemies';
+import { getRandomEnemy, ENEMIES_BY_ID } from '../../data/enemies';
 
 export function CombatView() {
   const { activeRun, updateRun, endRun, setScreen } = useGame();
@@ -84,7 +84,7 @@ export function CombatView() {
     // New Enemy Intent
     setEnemy(e => {
       if (!e) return e;
-      const def = ENEMIES.find(x => x.id === e.id);
+      const def = ENEMIES_BY_ID[e.id];
       if (!def) return e; // fallback
       const nextTurn = e.turnCount + 1;
       const nextIntent = def.intents[nextTurn % def.intents.length];

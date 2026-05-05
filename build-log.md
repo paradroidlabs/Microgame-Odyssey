@@ -16,3 +16,9 @@ This document exhaustively tracks all executed modifications during Active Devel
 - **[Executed]** Created `src/components/minigames/MemoryGame.tsx`. A 4-node 'Simon Says' interface. Mounted to `MinigameOverlay.tsx`. Added `memoryBoost` card.
 - **[Executed]** Mutated `STARTING_DECK` in `cards.ts` to include Speed, Precision, and Memory templates, solving the "only 1 minigame" complaint entirely.
 
+## [2026-05-01] Session: Performance Optimization
+
+### Phase 3: Logic & State Implementation
+- **[Executed]** Optimized enemy definition lookup in `CombatView.tsx`.
+- **[Verified]** Created `ENEMIES_BY_ID` lookup index in `src/data/enemies.ts` to transform enemy retrieval from $O(N)$ to $O(1)$.
+- **[Executed]** Refactored `endTurn` in `CombatView.tsx` to use the new index, significantly reducing CPU cycles spent on array traversal during turn transitions.
