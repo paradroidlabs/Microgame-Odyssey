@@ -16,3 +16,10 @@ This document exhaustively tracks all executed modifications during Active Devel
 - **[Executed]** Created `src/components/minigames/MemoryGame.tsx`. A 4-node 'Simon Says' interface. Mounted to `MinigameOverlay.tsx`. Added `memoryBoost` card.
 - **[Executed]** Mutated `STARTING_DECK` in `cards.ts` to include Speed, Precision, and Memory templates, solving the "only 1 minigame" complaint entirely.
 
+## [2026-05-01] Session: Testing Infrastructure Implementation
+
+### Phase 4: Review & Polish
+- **[Executed]** Initialized testing environment using Node.js v22 built-in `node:test` runner.
+- **[Executed]** Added `"test": "node --experimental-strip-types --test src/**/*.test.ts"` to `package.json`.
+- **[Executed]** Created `src/lib/rng.test.ts` with full unit test coverage for `mulberry32`, `stringToSeed`, and `generateRunSeed`.
+- **[Verified]** Confirmed tests pass and correctly identify regressions/non-determinism.
