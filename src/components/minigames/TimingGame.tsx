@@ -6,15 +6,13 @@ export function TimingGame({ onComplete }: { onComplete: (result: any) => void }
   const [complete, setComplete] = useState(false);
   const rafRef = useRef<number>(0);
   const startTime = useRef<number>(performance.now());
+  const pulseRefs = useRef<(HTMLDivElement | null)[]>([]);
   
   // Game parameters
   const trackWidth = 300;
   const speed = 200; // pixels per second
   const hitZoneX = trackWidth - 40; // Where the hit zone is centered
 
-  // The 6 pulse timings (in seconds relative to start). We will map this to distances
-  // The pulses are NOT uniform. Let's make an interesting phrase.
-  // 0.5s, 1.2s, 1.7s, 2.7s, 3.2s, 3.7s
   const initialPulses = [
     { id: 1, time: 1.0, state: 'pending', hitTier: 'none' },
     { id: 2, time: 2.0, state: 'pending', hitTier: 'none' },
@@ -25,9 +23,11 @@ export function TimingGame({ onComplete }: { onComplete: (result: any) => void }
   ];
 
   const [pulses, setPulses] = useState(initialPulses);
+  const pulsesRef = useRef(initialPulses);
+  useEffect(() => { pulsesRef.current = pulses; }, [pulses]);
+
   const [feedback, setFeedback] = useState<{ text: string, color: string } | null>(null);
 
-  // We only run until the last pulse would naturally expire past the hit zone.
   const maxTime = Math.max(...initialPulses.map(p => p.time)) + 1.0;
 
   useEffect(() => {
@@ -35,15 +35,31 @@ export function TimingGame({ onComplete }: { onComplete: (result: any) => void }
       if (complete) return;
       const elapsed = (time - startTime.current) / 1000;
       
+      // Update DOM nodes imperatively
+      pulseRefs.current.forEach((el, index) => {
+        if (!el) return;
+        const p = pulsesRef.current[index];
+        if (p && p.state === 'pending') {
+          const distanceToTravel = p.time * speed;
+          const currentDist = elapsed * speed;
+          const currentX = hitZoneX - (distanceToTravel - currentDist);
+
+          if (currentX < -20 || currentX > trackWidth + 20) {
+            el.style.display = 'none';
+          } else {
+            el.style.display = 'block';
+            el.style.transform = `translateX(${currentX}px)`;
+          }
+        } else {
+           el.style.display = 'none';
+        }
+      });
+
       setPulses(prev => {
         let changed = false;
         const next = prev.map(p => {
           if (p.state !== 'pending') return p;
           
-          // Check if it passed the hit zone entirely
-          const pulseX = elapsed * speed;
-          const targetX = p.time * speed;
-          // Miss window if pulse traveled 0.150 seconds past the target
           if (elapsed > p.time + 0.150) {
             changed = true;
             return { ...p, state: 'miss', hitTier: 'miss' };
@@ -68,11 +84,6 @@ export function TimingGame({ onComplete }: { onComplete: (result: any) => void }
 
   useEffect(() => {
     if (complete) {
-      // Calculate final score when time is up
-      // Flawless = 6 perfect
-      // Clean = 6 perfect/good
-      // Partial = 4+ hits, 0 misses
-      // Fail = 1+ misses
       const hits = pulses.filter(p => p.state === 'hit');
       const misses = pulses.filter(p => p.hitTier === 'miss').length;
       const perfects = pulses.filter(p => p.hitTier === 'perfect').length;
@@ -99,25 +110,21 @@ export function TimingGame({ onComplete }: { onComplete: (result: any) => void }
     const elapsed = (performance.now() - startTime.current) / 1000;
 
     setPulses(prev => {
-      // Find the earliest pending pulse
       const activePulseIdx = prev.findIndex(p => p.state === 'pending');
-      if (activePulseIdx === -1) return prev; // nothing to hit
+      if (activePulseIdx === -1) return prev;
       
       const p = prev[activePulseIdx];
-      
-      // Calculate difference in seconds
       const diff = Math.abs(elapsed - p.time);
       
       let newTier = 'miss';
       let state = 'hit';
       
-      // 120ms window total (+/- 60ms) for perfect/good
       if (diff <= 0.040) {
-        newTier = 'perfect'; // center 80ms
+        newTier = 'perfect';
       } else if (diff <= 0.080) {
-        newTier = 'good'; // outer 160ms total window
+        newTier = 'good';
       } else {
-        newTier = 'miss'; // outside window means miss
+        newTier = 'miss';
         state = 'miss';
       }
 
@@ -132,21 +139,6 @@ export function TimingGame({ onComplete }: { onComplete: (result: any) => void }
       return next;
     });
   };
-
-  const getElapsed = () => (performance.now() - startTime.current) / 1000;
-  // Let's force a re-render for the UI based on time, but use a separate state to avoid trashing React
-  const [renderStep, setRenderStep] = useState(0);
-  useEffect(() => {
-    let loopId = 0;
-    const renderLoop = () => {
-        setRenderStep(prev => prev + 1);
-        loopId = requestAnimationFrame(renderLoop);
-    };
-    loopId = requestAnimationFrame(renderLoop);
-    return () => cancelAnimationFrame(loopId);
-  }, []);
-
-  const currentElapsed = getElapsed();
 
   return (
     <div className="flex flex-col items-center justify-center p-8 select-none font-sans" onPointerDown={handleAction}>
@@ -169,23 +161,13 @@ export function TimingGame({ onComplete }: { onComplete: (result: any) => void }
         />
         
         {/* Pulses */}
-        {pulses.map((p) => {
-          if (p.state !== 'pending') return null; // hide once hit/missed
-          // Position relative to elapsed time
-          const distanceToTravel = p.time * speed;
-          const currentDist = currentElapsed * speed;
-          // Pulse starts off-screen left and moves right toward hitZoneX
-          // So hitZoneX represents physical distance where elapsed == p.time.
-          // That means at elapsed=0, pulse is at hitZoneX - targetX
-          const currentX = hitZoneX - (distanceToTravel - currentDist);
-
-          if (currentX < -20 || currentX > trackWidth + 20) return null;
-
+        {pulses.map((p, index) => {
           return (
             <div 
               key={p.id}
+              ref={el => pulseRefs.current[index] = el}
               className="absolute w-[4px] h-12 bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.8)]"
-              style={{ left: currentX }}
+              style={{ left: 0, display: 'none' }}
             />
           );
         })}
