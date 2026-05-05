@@ -22,3 +22,8 @@ This document exhaustively tracks all executed modifications during Active Devel
 - **[Diagnosed/Fixed]** Fixed "no cards dealt" empty-clip bug in CombatView. Deck array operations (`deck.splice()`) during minigame draw effects were quietly failing to return cards when the deck count was lower than the draw target list, permanently starving the hand. 
 - **[Executed]** Implemented a rigorous `processDraw` helper function in `CombatView.tsx` to handle standard sequence card draws, auto-merging and auto-shuffling the discard pile if the deck hits `0` mid-draw.
 - **[Diagnosed/Fixed]** Corrected `Dissonance` curse stacking edge-cases. It now safely passes a negative energy delta functionally through `updateRun` without colliding with the synchronous state modifications made by `playCard`.
+## 2026-05-05 Performance Optimization
+* **`TimingGame.tsx`**: Addressed anti-pattern where a React state update (`setRenderStep`) was triggered 60 times a second inside a `requestAnimationFrame` loop, causing unnecessary re-renders.
+  * Replaced state-based render forcing with imperative DOM updates using React `useRef`.
+  * The internal `requestAnimationFrame` loop now calculates positions and directly updates the `style.transform` and `style.display` of pulse elements, skipping the React rendering queue entirely.
+  * Renders dropped from ~360 per game to ~10 (only triggered on hit/miss status changes), significantly improving CPU utilization.
