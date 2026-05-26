@@ -1,13 +1,14 @@
 # Shared Coworking Ledger & State Serialization Engine
 
 ## Current Session Integrity
-**Last Formal Clock-Out Timestamp:** `2026-05-01`
-**System State Diagnosis:** Phase 4 completed. Fixed critical deck disappearing bug during reshuffling.
+**Last Formal Clock-Out Timestamp:** `2026-05-08`
+**System State Diagnosis:** Phase 4: Review & Polish. Added testing infrastructure and unit tests for `promptGrammar.ts`.
 
 ## Tactical Handoff Summary
 * **Recent Accomplishments:** 
-  - Fixed a state overwrite bug in `CombatView.tsx` `endTurn` function that caused cards to go missing. When the draw pile ran low and a reshuffle was triggered, the `setDiscard([])` overwrite was clearing the `hand` cards appended to the discard pile asynchronously, inevitably whittling the deck down to 0 cards.
-  - Corrected `Dissonance` curse implementation in both `resolveCard` and `endTurn`. It now correctly subtracts energy through a functional React update rather than reading stale state parameters. Dissonance goes straight to discard pile rather than hovering uselessly in the player's hand.
-  - Plain block cards bug was addressed in a prior fix to securely deduct energy.
+  - Implemented unit tests for `generatePromptForRun` in `src/data/promptGrammar.test.ts`. Tests cover determinism, seed variability, and strict grammar structure verification.
+  - Added `test` script to `package.json` utilizing Node.js v22's `--experimental-strip-types` and built-in test runner.
+  - Adjusted `src/data/promptGrammar.ts` to use explicit `.ts` extensions in imports to satisfy the native Node.js ESM loader.
+  - Verified test suite reliability by confirming it catches injected formatting bugs.
 
-* **Immediate Initialization Directive:** Monitor combat drawing behavior to ensure the deck does not lose state over extended battles.
+* **Immediate Initialization Directive:** Expand test coverage to other core logic files (e.g., `src/lib/rng.ts`, `src/data/enemies.ts`) using the established pattern. Monitor for any TypeScript resolution issues in CI due to the explicit `.ts` import extensions.

@@ -16,6 +16,14 @@ This document exhaustively tracks all executed modifications during Active Devel
 - **[Executed]** Created `src/components/minigames/MemoryGame.tsx`. A 4-node 'Simon Says' interface. Mounted to `MinigameOverlay.tsx`. Added `memoryBoost` card.
 - **[Executed]** Mutated `STARTING_DECK` in `cards.ts` to include Speed, Precision, and Memory templates, solving the "only 1 minigame" complaint entirely.
 
+## [2026-05-08] Session: Testing Implementation
+
+### Phase 4: Review & Polish
+- **[Executed]** Created `src/data/promptGrammar.test.ts`. Implemented tests for `generatePromptForRun` covering determinism, variability, and structure.
+- **[Executed]** Updated `package.json` with a `test` script using Node.js native test runner: `node --experimental-strip-types --test src/**/*.test.ts`.
+- **[Fixed]** Corrected import in `src/data/promptGrammar.ts` to include `.ts` extension for compatibility with Node's native ESM loader without a bundler.
+- **[Verified]** Confirmed all tests pass using `npm test`.
+
 ## [2026-05-01] Session: Combat State Fixes
 
 ### Phase 3: Logic & State Implementation

@@ -6,5 +6,6 @@
 - [x] **Image Generation Bug**: Fixed timeouts in `imageService.ts` and switched Gemini config to proper specifications.
 
 ## Low Priority
+- [x] **Test Coverage**: Added tests for `promptGrammar.ts`.
 - [ ] **Sound Effects**: Basic beep/boop triggers.
 - [ ] **Screen Shake**: When taking damage or failing a minigame.

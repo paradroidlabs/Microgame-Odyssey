@@ -1,4 +1,4 @@
-import { stringToSeed, mulberry32 } from '../lib/rng';
+import { stringToSeed, mulberry32 } from '../lib/rng.ts';
 
 export const PROMPT_GRAMMAR = {
   baseStyle: "32-bit pixel art, retro video game aesthetic, highly detailed parallax landscape, nostalgic.",
