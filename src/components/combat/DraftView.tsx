@@ -3,30 +3,24 @@ import { useGame } from '../../store/GameProvider';
 import { CARD_DATABASE } from '../../data/cards';
 import { CardDef } from '../../types';
 import { motion } from 'motion/react';
-import { cn } from '../../lib/utils';
+import { cn, shuffle } from '../../lib/utils';
 import { Sparkles } from 'lucide-react';
 
 export function DraftView() {
-  const { activeRun, updateRun, setScreen } = useGame();
+  const { activeRun, updateRun, setScreen, meta } = useGame();
   const [selected, setSelected] = useState<string | null>(null);
 
-  // Generate random cards based on unlocked cards
+  // Generate random cards based on unlocked cards in meta
   const [options] = useState<CardDef[]>(() => {
-    // In a real app we'd filter by unlocked cards in meta, but let's just pick from all unlocked for prototype
-    const storedMeta = localStorage.getItem('warrior_meta');
-    const unlockedIds = storedMeta ? JSON.parse(storedMeta).unlockedCards : ['strike', 'defend'];
+    const unlockedIds = meta.unlockedCards || ['strike', 'defend'];
     
     const possibleCards = unlockedIds.map((id: string) => CARD_DATABASE[id]).filter(Boolean);
-    const draft: CardDef[] = [];
     
-    // Add draft modifiers
+    // Randomize and select unique options
+    const shuffled = shuffle(possibleCards);
     const count = 3 + (activeRun?.draftSizeModifier || 0);
     
-    for(let i=0; i<count; i++) {
-        const r = possibleCards[Math.floor(Math.random() * possibleCards.length)];
-        if (r) draft.push(r);
-    }
-    return draft;
+    return shuffled.slice(0, count);
   });
 
   const handleSelect = () => {
