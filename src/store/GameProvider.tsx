@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { MetaState, RunState, PlayerState } from '../types';
 import { STARTING_DECK } from '../data/cards';
 import { generateRunSeed } from '../lib/rng';
+import { isValidMetaState } from '../lib/validation';
 
 interface GameContextType {
   // Navigation
@@ -32,7 +33,13 @@ export const GameProvider: React.FC<{children: React.ReactNode}> = ({ children }
   const [meta, setMeta] = useState<MetaState>(() => {
     try {
       const stored = localStorage.getItem('warrior_meta');
-      return stored ? JSON.parse(stored) : defaultMeta;
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (isValidMetaState(parsed)) {
+          return parsed;
+        }
+      }
+      return defaultMeta;
     } catch {
       return defaultMeta;
     }

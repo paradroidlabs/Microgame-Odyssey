@@ -22,3 +22,8 @@ This document exhaustively tracks all executed modifications during Active Devel
 - **[Diagnosed/Fixed]** Fixed "no cards dealt" empty-clip bug in CombatView. Deck array operations (`deck.splice()`) during minigame draw effects were quietly failing to return cards when the deck count was lower than the draw target list, permanently starving the hand. 
 - **[Executed]** Implemented a rigorous `processDraw` helper function in `CombatView.tsx` to handle standard sequence card draws, auto-merging and auto-shuffling the discard pile if the deck hits `0` mid-draw.
 - **[Diagnosed/Fixed]** Corrected `Dissonance` curse stacking edge-cases. It now safely passes a negative energy delta functionally through `updateRun` without colliding with the synchronous state modifications made by `playCard`.
+## [2026-05-01] - Security Fix: LocalStorage Validation
+- Created `src/lib/validation.ts` to provide schema validation for `MetaState`.
+- Updated `src/store/GameProvider.tsx` to validate `warrior_meta` data from `localStorage` before initializing state.
+- Refactored `src/components/combat/DraftView.tsx` to consume validated `meta` from `GameProvider` instead of direct `localStorage` access.
+- Added `src/lib/validation.test.ts` for unit testing validation logic.

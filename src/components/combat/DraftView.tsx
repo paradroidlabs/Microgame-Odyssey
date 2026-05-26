@@ -7,14 +7,13 @@ import { cn } from '../../lib/utils';
 import { Sparkles } from 'lucide-react';
 
 export function DraftView() {
-  const { activeRun, updateRun, setScreen } = useGame();
+  const { activeRun, updateRun, setScreen, meta } = useGame();
   const [selected, setSelected] = useState<string | null>(null);
 
   // Generate random cards based on unlocked cards
   const [options] = useState<CardDef[]>(() => {
-    // In a real app we'd filter by unlocked cards in meta, but let's just pick from all unlocked for prototype
-    const storedMeta = localStorage.getItem('warrior_meta');
-    const unlockedIds = storedMeta ? JSON.parse(storedMeta).unlockedCards : ['strike', 'defend'];
+    // Use the validated meta state from the provider
+    const unlockedIds = meta.unlockedCards;
     
     const possibleCards = unlockedIds.map((id: string) => CARD_DATABASE[id]).filter(Boolean);
     const draft: CardDef[] = [];
