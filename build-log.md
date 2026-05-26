@@ -16,6 +16,12 @@ This document exhaustively tracks all executed modifications during Active Devel
 - **[Executed]** Created `src/components/minigames/MemoryGame.tsx`. A 4-node 'Simon Says' interface. Mounted to `MinigameOverlay.tsx`. Added `memoryBoost` card.
 - **[Executed]** Mutated `STARTING_DECK` in `cards.ts` to include Speed, Precision, and Memory templates, solving the "only 1 minigame" complaint entirely.
 
+## [2026-05-08] Session: Code Health Improvements
+
+### Phase 4: Review & Polish
+- **[Executed]** Refactored `src/lib/utils.ts` to remove the unused `ClassValue` type import.
+- **[Verified]** Updated `cn` function signature to use `Parameters<typeof clsx>`, maintaining full type safety while eliminating the need for the explicit type import.
+
 ## [2026-05-01] Session: Combat State Fixes
 
 ### Phase 3: Logic & State Implementation

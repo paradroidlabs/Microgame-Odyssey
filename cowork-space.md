@@ -1,13 +1,13 @@
 # Shared Coworking Ledger & State Serialization Engine
 
 ## Current Session Integrity
-**Last Formal Clock-Out Timestamp:** `2026-05-01`
-**System State Diagnosis:** Phase 4 completed. Fixed critical deck disappearing bug during reshuffling.
+**Last Formal Clock-Out Timestamp:** `2026-05-08`
+**System State Diagnosis:** [ContextIntegration] complete. Performed code health cleanup in `src/lib/utils.ts`.
 
 ## Tactical Handoff Summary
 * **Recent Accomplishments:** 
-  - Fixed a state overwrite bug in `CombatView.tsx` `endTurn` function that caused cards to go missing. When the draw pile ran low and a reshuffle was triggered, the `setDiscard([])` overwrite was clearing the `hand` cards appended to the discard pile asynchronously, inevitably whittling the deck down to 0 cards.
-  - Corrected `Dissonance` curse implementation in both `resolveCard` and `endTurn`. It now correctly subtracts energy through a functional React update rather than reading stale state parameters. Dissonance goes straight to discard pile rather than hovering uselessly in the player's hand.
-  - Plain block cards bug was addressed in a prior fix to securely deduct energy.
+  - Refactored `src/lib/utils.ts` to remove the unused `type ClassValue` import from `clsx`.
+  - Optimized the `cn` utility by using `Parameters<typeof clsx>` in its signature, which preserves type safety without requiring explicit internal type imports.
+  - Verified the change through static analysis and manual verification of the TypeScript utility patterns.
 
-* **Immediate Initialization Directive:** Monitor combat drawing behavior to ensure the deck does not lose state over extended battles.
+* **Immediate Initialization Directive:** Monitor the codebase for similar unused type imports that can be replaced with utility types like `Parameters`, `ReturnType`, or `ComponentProps`.
