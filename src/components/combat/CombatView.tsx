@@ -3,7 +3,7 @@ import { useGame } from '../../store/GameProvider';
 import { CardDef, EnemyState, MinigameType } from '../../types';
 import { MinigameOverlay } from '../minigames/MinigameOverlay';
 import { Shield, Zap, Heart, Sword } from 'lucide-react';
-import { cn } from '../../lib/utils';
+import { cn, shuffle } from '../../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { getRandomEnemy, ENEMIES } from '../../data/enemies';
 
@@ -26,7 +26,7 @@ export function CombatView() {
     for (let i = 0; i < count; i++) {
        if (stateRefs.deck.length === 0) {
          if (stateRefs.discard.length === 0) break; // Cannot draw
-         stateRefs.deck = [...stateRefs.discard].sort(() => Math.random() - 0.5);
+         stateRefs.deck = shuffle(stateRefs.discard);
          stateRefs.discard = [];
        }
        const card = stateRefs.deck.shift()!;
@@ -44,7 +44,7 @@ export function CombatView() {
     if (activeRun && !initialized.current) {
       initialized.current = true;
       // shuffle deck
-      const shuffled = [...activeRun.deck].sort(() => Math.random() - 0.5);
+      const shuffled = shuffle(activeRun.deck);
       
       let stateRefs = { 
         hand: [] as CardDef[], 
