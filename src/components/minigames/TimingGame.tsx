@@ -73,16 +73,23 @@ export function TimingGame({ onComplete }: { onComplete: (result: any) => void }
       // Clean = 6 perfect/good
       // Partial = 4+ hits, 0 misses
       // Fail = 1+ misses
-      const hits = pulses.filter(p => p.state === 'hit');
-      const misses = pulses.filter(p => p.hitTier === 'miss').length;
-      const perfects = pulses.filter(p => p.hitTier === 'perfect').length;
+      let hitCount = 0;
+      let misses = 0;
+      let perfects = 0;
+
+      for (let i = 0; i < pulses.length; i++) {
+        const p = pulses[i];
+        if (p.state === 'hit') hitCount++;
+        if (p.hitTier === 'miss') misses++;
+        if (p.hitTier === 'perfect') perfects++;
+      }
 
       let tier = 'fail';
-      if (misses > 0 || hits.length < 4) {
+      if (misses > 0 || hitCount < 4) {
         tier = 'fail';
-      } else if (misses === 0 && hits.length >= 4 && hits.length < 6) {
+      } else if (misses === 0 && hitCount >= 4 && hitCount < 6) {
         tier = 'partial';
-      } else if (hits.length === 6 && misses === 0) {
+      } else if (hitCount === 6 && misses === 0) {
         if (perfects === 6) {
            tier = 'flawless';
         } else {

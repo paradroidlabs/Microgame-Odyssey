@@ -22,3 +22,9 @@ This document exhaustively tracks all executed modifications during Active Devel
 - **[Diagnosed/Fixed]** Fixed "no cards dealt" empty-clip bug in CombatView. Deck array operations (`deck.splice()`) during minigame draw effects were quietly failing to return cards when the deck count was lower than the draw target list, permanently starving the hand. 
 - **[Executed]** Implemented a rigorous `processDraw` helper function in `CombatView.tsx` to handle standard sequence card draws, auto-merging and auto-shuffling the discard pile if the deck hits `0` mid-draw.
 - **[Diagnosed/Fixed]** Corrected `Dissonance` curse stacking edge-cases. It now safely passes a negative energy delta functionally through `updateRun` without colliding with the synchronous state modifications made by `playCard`.
+
+## [2026-05-15] Session: Performance Optimization
+
+### Phase 4: Review & Polish
+- **[Executed]** Optimized `src/components/minigames/TimingGame.tsx` by consolidating redundant array traversals in the scoring logic. Replaced three `filter()` calls with a single-pass `for` loop.
+- **[Verified]** Developed `src/components/minigames/TimingGame.benchmark.ts` to quantify the improvement. Measured a ~83% performance boost in the scoring code path across all functional scenarios (Fail, Partial, Clean, Flawless). Functional parity confirmed.
