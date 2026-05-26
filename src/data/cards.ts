@@ -69,6 +69,8 @@ export const CARD_DATABASE: Record<string, CardDef> = {
   }
 };
 
+export const DEFAULT_UNLOCKED_CARDS = ['strike', 'defend'];
+
 export const STARTING_DECK = [
   CARD_DATABASE['strike'],
   CARD_DATABASE['flurry'],

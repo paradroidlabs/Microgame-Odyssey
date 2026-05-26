@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { MetaState, RunState, PlayerState } from '../types';
-import { STARTING_DECK } from '../data/cards';
+import { STARTING_DECK, DEFAULT_UNLOCKED_CARDS } from '../data/cards';
 import { generateRunSeed } from '../lib/rng';
 
 interface GameContextType {
@@ -19,7 +19,7 @@ interface GameContextType {
 
 const defaultMeta: MetaState = {
   credits: 0,
-  unlockedCards: ['strike', 'defend'],
+  unlockedCards: DEFAULT_UNLOCKED_CARDS,
   equippedCosmetic: null,
   highestFloor: 0,
   unlockedImages: [],
